@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Álbum de Nós Dois</title>
+<meta name="claude:search" content="Um álbum de fotos em telas que se passam uma por uma, como stories no celular, e que termina num pedido de namoro. Cada tela vira como a página de um álbum e chega com uma animação própria. Mostra polaroides penduradas num varal com a data no canto, frases em bilhetes, versículos bíblicos, datas especiais e uma carta escrita à mão. Ao tocar em Sim, cai uma chuva de corações e começa um contador do tempo de namoro. Lembra um scrapbook romântico ou um álbum de fotos antigo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Gloock&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Share+Tech+Mono&display=swap">
+<style>
+/* Layout: telas cheias que se passam para o lado, como stories. Capa com polaroide, fotos penduradas num varal,
+   bilhetes, versículos com fitinha de Bíblia, carta em papel pautado e o pedido num quadro de filme escuro. */
+:root{
+  --paper:#F4E4E2; --paper-2:#EBD3D0; --ink:#3A1620; --ink-soft:#7A5761; --accent:#9B2F4C; --stamp:#EE6418;
+  --frame:#FFFDFB; --frame-ink:#3A1620; --photo-bg:#2B1D22; --rope:#A2826A; --pin:#CFAB82; --pin-dark:#9E7C59;
+  --letter:#FFFAF8; --letter-line:rgba(155,47,76,.17); --note:#FFF4EC; --note-ink:#3A1620; --tape:rgba(155,47,76,.22);
+  --line:rgba(58,22,32,.15); --shadow:rgba(58,22,32,.22);
+  --film:#24191C; --film-ink:#F7E8E3; --film-soft:#C9AFA9; --film-line:rgba(247,232,227,.18);
+  --cal-top:#9B2F4C; --on-cal:#FFF6F3;
+
+  --f-display:"Gloock", "Playfair Display", Georgia, serif;
+  --f-body:"Newsreader", Georgia, "Times New Roman", serif;
+  --f-hand:"Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --f-stamp:"Share Tech Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1A1014; --paper-2:#24171C; --ink:#F4E3E5; --ink-soft:#BFA0A8; --accent:#EC8BA3; --stamp:#FF8A42;
+    --frame:#EFE6E1; --photo-bg:#140C0F; --rope:#7E6352; --pin:#B08C66; --pin-dark:#7E6347;
+    --letter:#271A1F; --letter-line:rgba(236,139,163,.16); --note:#F1E4DC; --tape:rgba(236,139,163,.35);
+    --line:rgba(244,227,229,.14); --shadow:rgba(0,0,0,.5);
+    --film:#0D0809; --film-line:rgba(247,232,227,.14);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1A1014; --paper-2:#24171C; --ink:#F4E3E5; --ink-soft:#BFA0A8; --accent:#EC8BA3; --stamp:#FF8A42;
+  --frame:#EFE6E1; --photo-bg:#140C0F; --rope:#7E6352; --pin:#B08C66; --pin-dark:#7E6347;
+  --letter:#271A1F; --letter-line:rgba(236,139,163,.16); --note:#F1E4DC; --tape:rgba(236,139,163,.35);
+  --line:rgba(244,227,229,.14); --shadow:rgba(0,0,0,.5);
+  --film:#0D0809; --film-line:rgba(247,232,227,.14);
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%; margin:0}
+html{background-color:var(--paper)}
+body{
+  --ui-ink:var(--ink); --ui-track:var(--line); --ui-bg:color-mix(in srgb, var(--paper) 82%, transparent);
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  color:var(--ink); font-family:var(--f-body); font-size:1.0625rem; line-height:1.55;
+  -webkit-font-smoothing:antialiased; overflow:hidden; overscroll-behavior:none;
+}
+body.escuro{--ui-ink:var(--film-ink); --ui-track:var(--film-line); --ui-bg:color-mix(in srgb, var(--film) 75%, transparent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+.hand{font-family:var(--f-hand)}
+
+/* palco: uma tela de cada vez */
+.palco{position:fixed; inset:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain}
+.palco::-webkit-scrollbar{display:none}
+.tela{flex:0 0 100%; width:100%; height:100%; min-width:0; position:relative; overflow-y:auto; overflow-x:hidden; scroll-snap-align:start; scroll-snap-stop:always;
+  display:flex; flex-direction:column;
+  padding-top:calc(env(safe-area-inset-top,0px) + 40px); padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px);
+  padding-left:max(20px, env(safe-area-inset-left,0px)); padding-right:max(20px, env(safe-area-inset-right,0px))}
+.miolo{margin:auto; width:100%; max-width:1040px}
+
+/* barrinhas de progresso e botões */
+.barras{position:fixed; z-index:15; top:0; left:0; right:0; display:flex; gap:4px; pointer-events:none; transition:opacity .3s;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px, env(safe-area-inset-right,0px)) 0 max(16px, env(safe-area-inset-left,0px))}
+.barras i{flex:1; height:3px; border-radius:2px; background:var(--ui-track); overflow:hidden}
+.barras b{display:block; height:100%; width:0; background:var(--ui-ink); transition:width .35s}
+.barras .feita b{width:100%}
+.nav{position:fixed; z-index:15; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:center; gap:10px; pointer-events:none;
+  padding:0 max(16px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px, env(safe-area-inset-left,0px))}
+.nb{pointer-events:auto; height:48px; min-width:48px; border-radius:999px; border:1px solid var(--ui-track); background:var(--ui-bg); color:var(--ui-ink);
+  font-family:var(--f-stamp); font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; padding:0 18px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.nb.so-seta{padding:0; width:48px; font-size:1.1rem}
+.nav .vazio{width:48px}
+.dica{font-family:var(--f-hand); font-size:1.3rem; color:var(--ui-ink); opacity:.75; text-align:center; line-height:1.1}
+body.na-capa .barras{opacity:0}
+body.na-capa .nav{display:none}
+.musica{position:fixed; z-index:16; top:calc(env(safe-area-inset-top,0px) + 26px); right:max(16px, env(safe-area-inset-right,0px)); height:40px; padding:0 14px; font-size:.74rem}
+
+/* polaroide */
+.pola{background:var(--frame); color:var(--frame-ink); padding:10px 10px 0; margin:0; width:100%; box-shadow:0 1px 2px var(--shadow), 0 18px 34px -14px var(--shadow)}
+.pola .foto{position:relative; aspect-ratio:1/1; max-width:100%; overflow:hidden; background:var(--photo-bg)}
+.pola.retrato .foto{aspect-ratio:4/5}
+.pola img{display:block; width:100%; height:100%; object-fit:cover}
+.pola figcaption{font-family:var(--f-hand); font-weight:500; font-size:clamp(1.3rem,4.6vw,1.6rem); line-height:1.05; padding:10px 6px 14px; text-align:center; min-height:54px; display:flex; align-items:center; justify-content:center}
+.stamp{position:absolute; right:10px; bottom:7px; font-family:var(--f-stamp); color:var(--stamp); font-size:1rem; letter-spacing:.1em; text-shadow:0 0 7px var(--stamp); opacity:.95; pointer-events:none}
+.tag{position:absolute; left:8px; top:8px; font-family:var(--f-stamp); font-size:.72rem; letter-spacing:.06em; color:#FFF6F3; background:rgba(0,0,0,.4); padding:3px 7px; border-radius:2px; pointer-events:none}
+.revelar::after{content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 42%, #77705A, #3D3A30 75%); animation:revelar 2.6s ease-out .35s forwards; pointer-events:none}
+@keyframes revelar{0%{opacity:.94}100%{opacity:0}}
+
+/* capa */
+.capa{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+.capa-topo{position:absolute; z-index:2; top:calc(env(safe-area-inset-top,0px) + 12px); left:max(16px, env(safe-area-inset-left,0px)); right:max(16px, env(safe-area-inset-right,0px));
+  display:flex; justify-content:space-between; align-items:center; gap:12px}
+.modelo{font-family:var(--f-stamp); font-size:.8rem; color:var(--ink-soft); border:1px dashed var(--ink-soft); padding:3px 8px; border-radius:2px}
+.capa-grid{display:flex; flex-direction:column; align-items:center; text-align:center; gap:clamp(18px,3.5vh,34px)}
+.capa-foto{width:min(56vw, 29vh, 340px); width:min(56vw, 29svh, 340px); transform:rotate(3deg)}
+.capa .para{display:block; font-size:clamp(1.7rem,6vw,2.4rem); color:var(--accent); transform:rotate(-3deg); margin-bottom:4px; line-height:1}
+.capa h1{margin:0; font-family:var(--f-display); font-weight:400; font-size:clamp(2.2rem,9.4vw,5.4rem); line-height:1; letter-spacing:-.02em}
+.capa-sub{margin:14px auto 0; max-width:30rem; font-style:italic; color:var(--ink-soft); font-size:clamp(1.05rem,3.8vw,1.3rem); line-height:1.4}
+.capa-acoes{display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:22px}
+.comecar{font-family:var(--f-display); font-size:1.3rem; background:var(--cal-top); color:var(--on-cal); border:0; border-radius:999px; padding:0 34px; min-height:54px; cursor:pointer;
+  box-shadow:0 14px 30px -14px var(--shadow); animation:pulsa 2.4s ease-in-out 1.8s infinite}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.link{background:none; border:0; color:var(--accent); font-family:var(--f-hand); font-size:1.5rem; cursor:pointer; text-decoration:underline; text-underline-offset:4px; min-height:44px; padding:0 8px}
+.capa-txt > *{animation:sobe .9s cubic-bezier(.2,.7,.2,1) both}
+.capa-txt > *:nth-child(2){animation-delay:.12s}
+.capa-txt > *:nth-child(3){animation-delay:.24s}
+.capa-txt > *:nth-child(4){animation-delay:.36s}
+@keyframes sobe{from{translate:0 14px; opacity:.2}to{translate:none; opacity:1}}
+
+/* foto no varal */
+.foto-grid{display:flex; flex-direction:column; align-items:center; gap:clamp(16px,3vh,30px)}
+.pendura{position:relative; width:min(72vw, 35vh, 400px); width:min(72vw, 35svh, 400px); padding-top:30px}
+.corda{position:absolute; top:6px; left:-100vw; width:calc(100% + 200vw); height:22px; overflow:visible; pointer-events:none}
+.corda path{stroke:var(--rope); stroke-width:2; fill:none}
+.prendedor{position:absolute; z-index:2; top:12px; left:50%; width:12px; height:30px; margin-left:-6px; border-radius:2px;
+  background:linear-gradient(90deg, var(--pin) 0 44%, var(--pin-dark) 44% 56%, var(--pin) 56%); box-shadow:0 2px 3px var(--shadow)}
+.balanca{transform-origin:50% 0; transform:rotate(var(--r)); animation:balanca 5.5s ease-in-out infinite alternate}
+@keyframes balanca{from{transform:rotate(calc(var(--r) - .9deg))}to{transform:rotate(calc(var(--r) + .9deg))}}
+.foto-txt{width:100%; max-width:34rem; text-align:center; display:grid; gap:6px}
+.mem-data{font-family:var(--f-stamp); font-size:.82rem; letter-spacing:.08em; color:var(--ink-soft)}
+.foto-txt h2{margin:0; font-family:var(--f-display); font-weight:400; font-size:clamp(1.6rem,6.4vw,2.6rem); line-height:1.08}
+.foto-txt p{margin:0; color:var(--ink-soft); font-size:clamp(1.05rem,3.8vw,1.2rem); line-height:1.5}
+.tela.ativa .foto-txt > *{animation:sobe .7s cubic-bezier(.2,.7,.2,1) both}
+.tela.ativa .foto-txt > *:nth-child(2){animation-delay:.1s}
+.tela.ativa .foto-txt > *:nth-child(3){animation-delay:.2s}
+
+/* bilhete */
+.t-frase{background-color:var(--paper-2)}
+.bilhete{position:relative; margin-inline:auto; max-width:32rem; background:var(--note); color:var(--note-ink); padding:50px clamp(26px,6vw,48px) 42px;
+  box-shadow:0 1px 2px var(--shadow), 0 22px 36px -18px var(--shadow); transform:rotate(var(--r))}
+.bilhete::before{content:""; position:absolute; top:-13px; left:50%; width:104px; height:28px; margin-left:-52px; background:var(--tape); transform:rotate(-3deg)}
+.bilhete p{font-family:var(--f-hand); font-weight:500; font-size:clamp(2rem,8.4vw,3.1rem); line-height:1.12; margin:0}
+.tela.ativa .bilhete{animation:puxa .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes puxa{from{transform:translateY(20px) rotate(calc(var(--r) + 3deg)); opacity:.3}to{transform:rotate(var(--r)); opacity:1}}
+
+/* versículo */
+.vers{max-width:40rem; display:grid; gap:20px; justify-items:center}
+.rotulo{font-size:1.7rem; color:var(--accent); transform:rotate(-2deg); line-height:1}
+.vcard{position:relative; margin:0; width:100%; background:var(--letter); border:1px solid var(--line); padding:44px clamp(24px,6vw,48px) 30px;
+  display:flex; flex-direction:column; gap:16px; box-shadow:0 18px 30px -22px var(--shadow)}
+.vcard::before{content:""; position:absolute; top:-1px; right:28px; width:15px; height:58px; background:var(--accent); clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.vcard blockquote{margin:0; font-style:italic; font-size:clamp(1.45rem,5.6vw,2.2rem); line-height:1.3; padding-right:22px; text-wrap:balance}
+.vcard blockquote::before{content:"\201C"; display:block; font-family:var(--f-display); font-style:normal; color:var(--accent); font-size:2.6em; line-height:.6; height:.42em}
+.ref{font-family:var(--f-stamp); font-size:.84rem; letter-spacing:.08em; color:var(--ink-soft)}
+.nota{font-family:var(--f-hand); font-weight:500; color:var(--accent); font-size:1.7rem; line-height:1.1}
+
+/* títulos de tela */
+.titulo-tela{display:grid; gap:4px; margin-bottom:20px}
+.titulo-tela .hand{font-size:1.65rem; color:var(--accent); transform:rotate(-2deg); transform-origin:left bottom; justify-self:start; line-height:1}
+.titulo-tela h2{margin:0; font-family:var(--f-display); font-weight:400; font-size:clamp(2rem,7.6vw,3.2rem); line-height:1.04}
+
+/* datas */
+.datas-w{max-width:40rem}
+.datas{list-style:none; margin:0; padding:0}
+.data{display:grid; grid-template-columns:76px minmax(0,1fr); gap:18px; align-items:center; padding-block:16px; border-top:1px solid var(--line)}
+.cal{width:76px; background:var(--frame); color:var(--frame-ink); box-shadow:0 10px 20px -12px var(--shadow); text-align:center; border-radius:4px; overflow:hidden}
+.cal .mes{display:block; background:var(--cal-top); color:var(--on-cal); font-family:var(--f-stamp); font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; padding:4px 0}
+.cal .dia{display:block; font-family:var(--f-display); font-size:2.3rem; line-height:1; padding:8px 0 10px}
+.data h3{margin:0; font-weight:500; font-size:1.14rem; line-height:1.3}
+.data .quando{display:block; font-size:.95rem; color:var(--ink-soft)}
+.data .rel{display:block; font-family:var(--f-hand); font-weight:500; font-size:1.45rem; color:var(--accent); line-height:1.1; margin-top:3px}
+
+/* carta */
+.carta-w{max-width:44rem}
+.carta{--l:2.2rem; position:relative; background-color:var(--letter); padding:clamp(30px,5vw,56px) clamp(22px,5vw,60px) clamp(26px,4vw,44px);
+  box-shadow:0 1px 2px var(--shadow), 0 26px 50px -26px var(--shadow);
+  background-image:linear-gradient(transparent calc(var(--l) - 1px), var(--letter-line) calc(var(--l) - 1px));
+  background-size:100% var(--l); background-origin:content-box}
+.carta-data{display:block; text-align:right; font-family:var(--f-hand); font-size:1.4rem; line-height:var(--l); color:var(--ink-soft)}
+.carta p{font-family:var(--f-hand); font-weight:500; font-size:clamp(1.42rem,4.9vw,1.7rem); line-height:var(--l); margin:0 0 var(--l)}
+.carta .assina{text-align:right; margin:0}
+.carta .assina b{display:block; font-weight:700; font-size:1.25em}
+.selo{position:absolute; right:-6px; top:-22px; width:64px; height:64px; border-radius:50%;
+  background:radial-gradient(circle at 38% 34%, color-mix(in srgb, var(--cal-top) 70%, white), var(--cal-top) 58%);
+  color:var(--on-cal); display:grid; place-items:center; font-family:var(--f-display); font-size:1.3rem;
+  box-shadow:0 6px 14px -6px var(--shadow), inset 0 0 0 5px color-mix(in srgb, var(--cal-top) 85%, black); transform:rotate(-12deg)}
+.vai{margin-top:28px; font-family:var(--f-display); font-size:1.2rem; background:var(--cal-top); color:var(--on-cal); border:0; border-radius:999px; padding:0 28px; min-height:52px; cursor:pointer}
+
+/* o pedido */
+.filme{background-color:var(--film); background-image:none; color:var(--film-ink)}
+.filme::before{content:""; position:absolute; left:0; right:0; top:calc(env(safe-area-inset-top,0px) + 26px); height:12px; background:var(--paper);
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='12'><rect x='9' y='0' width='16' height='12' rx='3' fill='black'/></svg>") left center / 34px 12px repeat-x;
+          mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='12'><rect x='9' y='0' width='16' height='12' rx='3' fill='black'/></svg>") left center / 34px 12px repeat-x}
+.t-pedido{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
+.borda{font-family:var(--f-stamp); font-size:.76rem; letter-spacing:.24em; color:var(--stamp); opacity:.8; white-space:nowrap; overflow:hidden; margin:0 0 22px}
+.t-pedido .hand.intro{font-size:clamp(1.7rem,5.6vw,2.2rem); color:var(--stamp); display:inline-block; transform:rotate(-2deg); transform-origin:left bottom; line-height:1}
+.pergunta-h{margin:16px 0 0; font-family:var(--f-display); font-weight:400; font-size:clamp(2.9rem,12.5vw,7rem); line-height:.95; letter-spacing:-.025em; max-width:11ch}
+.pergunta-h .nomep{display:block; font-family:var(--f-hand); font-weight:500; font-size:.42em; color:var(--film-soft); letter-spacing:0; margin-bottom:.15em}
+.escolhas{display:flex; flex-wrap:wrap; gap:12px; margin-top:38px; align-items:center}
+.sim{font-family:var(--f-display); font-size:clamp(1.4rem,5vw,1.8rem); background:var(--cal-top); color:var(--on-cal); border:0; padding:0 46px; min-height:60px; border-radius:999px; cursor:pointer;
+  box-shadow:0 16px 34px -14px rgba(0,0,0,.7); animation:pulsa 2.4s ease-in-out infinite}
+.pensar{font-family:var(--f-stamp); font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; background:transparent; color:var(--film-soft); border:1px solid var(--film-line); padding:0 20px; min-height:48px; border-radius:999px; cursor:pointer}
+.sim:focus-visible, .pensar:focus-visible, .filme .link:focus-visible{outline:2px solid var(--film-ink); outline-offset:4px}
+.calma{font-family:var(--f-hand); font-size:1.7rem; line-height:1.15; color:var(--film-soft); margin:22px 0 0; max-width:28rem}
+.resposta h2{margin:12px 0 0; font-family:var(--f-display); font-weight:400; font-size:clamp(2.5rem,10vw,5.4rem); line-height:.98; letter-spacing:-.02em}
+.resposta h2:focus{outline:none}
+.namorando{margin:26px 0 10px; font-style:italic; color:var(--film-soft); font-size:1.15rem}
+.cont{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; max-width:44rem}
+.cont div{border:1px solid var(--film-line); border-radius:6px; padding:12px 10px 10px; display:grid; gap:4px}
+.cont b{font-family:var(--f-display); font-weight:400; font-size:clamp(1.8rem,8.4vw,4.4rem); line-height:1; font-variant-numeric:tabular-nums}
+.cont span{font-family:var(--f-stamp); font-size:.8rem; color:var(--stamp)}
+.desde{margin:14px 0 0; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; color:var(--film-soft)}
+.desde .stamp{position:static; font-size:1.2rem}
+.mesv{margin:6px 0 0; font-family:var(--f-hand); font-size:1.6rem; line-height:1.15; color:var(--film-ink)}
+.lead-sim{font-size:clamp(1.08rem,3.8vw,1.3rem); font-style:italic; color:var(--film-soft); max-width:32rem; margin:18px 0 0}
+.pos-sim{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:14px}
+.filme .link{color:var(--film-soft)}
+.assina-final{display:block; margin-top:28px; font-family:var(--f-hand); font-size:1.6rem; color:var(--film-soft)}
+#festa{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:25}
+
+/* animação de chegada de cada tela */
+@keyframes escreve{from{opacity:0; translate:0 .25em; filter:blur(3px)}to{opacity:1; translate:none; filter:none}}
+/* foto: cai no varal, o prendedor fecha, flash e a foto revela */
+.tela.ativa .cai{animation:cai 1s cubic-bezier(.3,.7,.3,1) both}
+@keyframes cai{0%{transform:translateY(-90px) rotate(-9deg); opacity:.2}55%{transform:translateY(8px) rotate(3deg); opacity:1}78%{transform:translateY(-3px) rotate(-1.2deg)}100%{transform:none}}
+.tela.ativa .prendedor{animation:prende .45s cubic-bezier(.3,1.6,.5,1) .55s both}
+@keyframes prende{from{translate:0 -14px; scale:1.3}to{translate:none; scale:1}}
+.t-foto.ativa .pola img{animation:revela 1.8s ease-out .3s both}
+@keyframes revela{from{filter:blur(8px) sepia(.7) brightness(1.35) contrast(.8)}to{filter:none}}
+.t-foto.ativa .pola .foto::after{content:""; position:absolute; inset:0; background:#fff; pointer-events:none; animation:flash 1s ease-out .2s both}
+@keyframes flash{0%{opacity:0}8%{opacity:.85}100%{opacity:0}}
+.t-foto.ativa .stamp{animation:aparece .5s steps(4) 1.3s both}
+@keyframes aparece{from{opacity:0}to{opacity:.95}}
+/* bilhete: a fita cola e as palavras vão sendo escritas */
+.pal{display:inline-block}
+.tela.ativa .pal{animation:escreve .55s ease-out both; animation-delay:calc(.35s + var(--i) * .075s)}
+.tela.ativa .bilhete::before{animation:cola .4s ease-out .25s both}
+@keyframes cola{from{scale:1.5; opacity:0}to{scale:1; opacity:1}}
+/* versículo: o cartão abre e a fitinha desce */
+.tela.ativa .rotulo{animation:sobe .6s ease-out both}
+.tela.ativa .vcard{transform-origin:50% 0; animation:abre .9s cubic-bezier(.2,.8,.2,1) .1s both}
+@keyframes abre{from{transform:perspective(900px) rotateX(-75deg); opacity:.2}to{transform:none; opacity:1}}
+.tela.ativa .vcard::before{transform-origin:50% 0; animation:fitinha .55s cubic-bezier(.3,1.4,.5,1) .7s both}
+@keyframes fitinha{from{transform:scaleY(0)}to{transform:none}}
+.tela.ativa .vcard .nota{animation:escreve .7s ease-out 1.1s both}
+/* datas: cada folhinha entra e vira */
+.tela.ativa .titulo-tela > *{animation:sobe .6s ease-out both}
+.tela.ativa .data{animation:entra .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(.15s + var(--i) * .13s)}
+@keyframes entra{from{translate:48px 0; opacity:0}to{translate:none; opacity:1}}
+.tela.ativa .cal{animation:vira .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(.3s + var(--i) * .13s)}
+@keyframes vira{from{transform:perspective(400px) rotateX(90deg)}to{transform:none}}
+/* carta: sai do envelope, o selo carimba e os parágrafos aparecem */
+.tela.ativa .carta{animation:sai .9s cubic-bezier(.2,.8,.2,1) .1s both}
+@keyframes sai{from{translate:0 70px; rotate:-2deg; opacity:.2}to{translate:none; rotate:none; opacity:1}}
+.tela.ativa .selo{animation:carimba .5s cubic-bezier(.3,1.5,.5,1) .8s both}
+@keyframes carimba{from{scale:2; opacity:0}to{scale:1; opacity:1}}
+.tela.ativa .carta p{animation:escreve .7s ease-out both; animation-delay:calc(.6s + var(--i) * .25s)}
+/* pedido: a luz do projetor pisca e a pergunta aparece */
+.t-pedido::after{content:""; position:absolute; inset:0; background:var(--film-ink); opacity:0; pointer-events:none}
+.t-pedido.ativa::after{animation:projetor 1s steps(1,end) both}
+@keyframes projetor{0%{opacity:.18}15%{opacity:0}25%{opacity:.1}40%{opacity:0}55%{opacity:.05}70%,100%{opacity:0}}
+.t-pedido.ativa #pergunta > *{animation:sobe .8s cubic-bezier(.2,.7,.2,1) both}
+.t-pedido.ativa #pergunta > :nth-child(2){animation-delay:.35s}
+.t-pedido.ativa #pergunta > :nth-child(3){animation-delay:.9s}
+#resposta > *{animation:sobe .7s cubic-bezier(.2,.7,.2,1) both}
+#resposta > :nth-child(2){animation-delay:.15s}
+#resposta > :nth-child(3){animation-delay:.3s}
+#resposta > :nth-child(4){animation-delay:.4s}
+#resposta > :nth-child(n+5){animation-delay:.6s}
+
+@media (min-width:860px) and (min-aspect-ratio:4/3){
+  .capa-grid{flex-direction:row-reverse; justify-content:space-between; text-align:left; gap:72px}
+  .capa-txt{flex:1}
+  .capa-foto{flex:none; width:min(34vw, 58vh, 420px)}
+  .capa-sub{margin-left:0}
+  .capa-acoes{align-items:flex-start}
+  .foto-grid{flex-direction:row; justify-content:center; gap:80px}
+  .pendura{flex:none; width:min(34vw, 50vh, 420px)}
+  .foto-txt{text-align:left}
+  .carta{--l:2.5rem}
+}
+</style>
+</head>
+<body class="na-capa">
+
+<div class="palco" id="palco" role="region" aria-roledescription="carrossel" aria-label="Álbum">
+  <section class="tela capa" id="capa">
+    <div class="capa-topo">
+      <span class="modelo" id="modelo" hidden>modelo com exemplos</span>
+      <claude-share></claude-share>
+    </div>
+    <div class="miolo capa-grid">
+      <div class="capa-foto" id="capaFoto"></div>
+      <div class="capa-txt">
+        <span class="para hand" id="capaPara">para você,</span>
+        <h1 id="capaTitulo"></h1>
+        <p class="capa-sub" id="capaSub"></p>
+        <div class="capa-acoes">
+          <button class="comecar" type="button" id="comecar">toque para começar</button>
+          <button class="link" type="button" id="verCont" hidden>ver o nosso contador</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tela filme t-pedido" id="pedido">
+    <div class="miolo">
+      <p class="borda" aria-hidden="true">NÓS DOIS 400 &nbsp;▸ 35 &nbsp; 35A &nbsp;▸ 36 &nbsp; 36A &nbsp;▸ 37</p>
+      <div id="pergunta">
+        <span class="hand intro" id="pedidoIntro"></span>
+        <h2 class="pergunta-h"><span class="nomep" id="pedidoNome" hidden></span><span id="pedidoTexto"></span></h2>
+        <div class="escolhas">
+          <button class="sim" type="button" id="btnSim"></button>
+          <button class="pensar" type="button" id="btnPensar"></button>
+        </div>
+        <p class="calma" id="calma" hidden></p>
+      </div>
+      <div class="resposta" id="resposta" hidden>
+        <span class="hand intro" id="simIntro"></span>
+        <h2 id="simTitulo" tabindex="-1"></h2>
+        <p class="namorando" id="namorando"></p>
+        <div class="cont" role="timer" aria-live="off">
+          <div><b id="cDias">0</b><span>dias</span></div>
+          <div><b id="cHoras">00</b><span>horas</span></div>
+          <div><b id="cMin">00</b><span>min</span></div>
+          <div><b id="cSeg">00</b><span>seg</span></div>
+        </div>
+        <p class="desde"><span class="stamp" id="simStamp"></span><span id="simQuando"></span></p>
+        <p class="mesv" id="mesv"></p>
+        <p class="lead-sim" id="simTexto"></p>
+        <div class="pos-sim">
+          <button class="link" type="button" id="rever">ver tudo de novo</button>
+          <button class="link" type="button" id="apagarTeste" hidden>apagar o teste</button>
+        </div>
+      </div>
+      <span class="assina-final" id="assinatura"></span>
+    </div>
+  </section>
+</div>
+
+<div class="barras" id="barras" aria-hidden="true"></div>
+<nav class="nav" aria-label="Passar as telas">
+  <button class="nb so-seta" type="button" id="ant" aria-label="Voltar">←</button>
+  <span class="dica" id="dica" hidden>arrasta pro lado</span>
+  <button class="nb" type="button" id="prox"><span id="proxTxt">próximo</span> <span aria-hidden="true">→</span></button>
+</nav>
+<button class="nb musica" type="button" id="musica" hidden>♪ <span id="musicaTxt">pausar</span></button>
+<audio id="audio" loop preload="none"></audio>
+<canvas id="festa" hidden aria-hidden="true"></canvas>
+
+<script>
+{
+/* =====================================================================
+   TUDO O QUE VOCÊ PRECISA MUDAR ESTÁ AQUI EMBAIXO.
+   - Datas no formato "ANO-MÊS-DIA", por exemplo "2026-09-20".
+   - Fotos: coloque os arquivos na pasta "fotos" e escreva o nome, ex.: "fotos/praia.jpg".
+     Se deixar "" (vazio), aparece uma foto de exemplo.
+   ===================================================================== */
+const CONFIG = {
+  exemplo: true,                 // mude para false quando estiver pronto para mostrar a ela
+  nomeDela: "você",              // ex.: "Ana"
+  seuNome: "Seu nome",
+
+  capa: {
+    titulo: "Uma história que eu quero continuar com você",
+    subtitulo: "Separei algumas memórias nossas. Vai passando uma por uma e não pula pro final, porque lá tem uma pergunta.",
+    botao: "toque para começar",
+    foto: "", legenda: "a minha foto favorita", data: "2026-11-15"
+  },
+
+  // As telas aparecem NESTA ORDEM, uma de cada vez.
+  // Tipos: "foto", "frase", "versiculo", "datas" e "carta". Pode repetir, tirar ou trocar de lugar.
+  // A pergunta sempre fica por último.
+  telas: [
+    { tipo: "frase", texto: "Antes de tudo, eu queria te lembrar de como tudo começou." },
+    { tipo: "foto", data: "2026-09-20", titulo: "O dia em que a gente se conheceu", legenda: "onde tudo começou",
+      texto: "Eu nem imaginava que aquele dia ia virar uma data importante pra mim.", foto: "" },
+    { tipo: "foto", data: "2026-10-04", titulo: "A primeira conversa até tarde", legenda: "só mais 5 minutinhos",
+      texto: "Quando vi, já era madrugada e eu ainda não queria dar tchau.", foto: "" },
+    { tipo: "frase", texto: "Tudo fica mais leve quando você está por perto." },
+    { tipo: "foto", data: "2026-10-25", titulo: "O primeiro passeio", legenda: "aquele sorvete",
+      texto: "Eu lembro mais da sua risada do que de qualquer outra coisa daquele dia.", foto: "" },
+    { tipo: "versiculo", texto: "Ele fez tudo apropriado ao seu tempo.", ref: "Eclesiastes 3:11 · NVI", nota: "Tudo no tempo certo. Você também." },
+    { tipo: "foto", data: "2026-11-15", titulo: "A primeira foto juntos", legenda: "tremida e perfeita",
+      texto: "Saiu meio tremida, mas virou a minha favorita.", foto: "" },
+    { tipo: "frase", texto: "Eu gosto da sua risada, do seu jeito, da sua fé e de como você trata as pessoas." },
+    { tipo: "foto", data: "2026-12-24", titulo: "Natal", legenda: "o melhor presente",
+      texto: "Entre todas as coisas que eu agradeci esse ano, você estava na lista.", foto: "" },
+    { tipo: "datas", titulo: "Nossas datas", itens: [
+      { titulo: "O dia em que a gente se conheceu", data: "2026-09-20", anual: true },
+      { titulo: "Nosso primeiro passeio", data: "2026-10-25", anual: true },
+      { titulo: "O seu aniversário", data: "2000-03-14", anual: true, aniversario: true }
+    ] },
+    { tipo: "versiculo", texto: "O amor é paciente, o amor é bondoso. Não inveja, não se vangloria, não se orgulha. (…) Tudo sofre, tudo crê, tudo espera, tudo suporta.", ref: "1 Coríntios 13:4,7 · NVI", nota: "" },
+    { tipo: "frase", texto: "Eu não quero ser só mais uma pessoa na sua vida. Quero ser alguém que cuida de você." },
+    { tipo: "versiculo", texto: "Um cordão de três dobras não se rompe com facilidade.", ref: "Eclesiastes 4:12 · NVI", nota: "Você, eu e Deus." },
+    { tipo: "carta", data: "", paragrafos: [
+      "Eu fiquei um bom tempo pensando em como fazer isso, e cheguei à conclusão de que não existe jeito perfeito. Então vou só falar com o coração.",
+      "Desde que a gente se conheceu, você virou a melhor parte dos meus dias. Eu me pego sorrindo do nada, lembrando de alguma coisa que você disse.",
+      "Eu quero te respeitar, cuidar de você, crescer junto e colocar Deus no centro de tudo isso.",
+      "Fiz este cantinho para guardar o que a gente já viveu até aqui. E ele termina com uma pergunta que eu venho guardando faz um tempo."
+    ] }
+  ],
+
+  pedido: {
+    intro: "e agora, a pergunta",
+    pergunta: "Quer namorar comigo?",
+    sim: "Sim!",
+    pensar: "Preciso pensar",
+    respostaPensar: "Sem pressa. Eu espero o seu tempo, e a pergunta continua aqui.",
+    simIntro: "você disse sim",
+    simTitulo: "Agora é oficial.",
+    namorando: "Estamos namorando há",
+    simTexto: "Você acabou de me fazer a pessoa mais feliz do mundo. Que esse seja só o primeiro dia de muitos."
+  },
+
+  // Deixe vazio: o contador do namoro começa no segundo em que ela tocar em "Sim!".
+  // Para fixar o dia e a hora (e aparecer em qualquer celular), escreva assim: "2026-12-31T20:30"
+  inicioNamoro: "",
+
+  musica: ""                     // ex.: "musica.mp3" (começa quando ela toca em "começar")
+};
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pl = (n, um, varios) => n === 1 ? um : varios;
+const reduz = false; /* animações sempre ligadas, mesmo com "reduzir movimento" no aparelho */
+const fmtLonga = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+const fmtDiaMes = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
+const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const fmtNum = new Intl.NumberFormat("pt-BR");
+const meses = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const temNome = !!CONFIG.nomeDela && CONFIG.nomeDela.trim().toLowerCase() !== "você";
+const CHAVE = "album-nos-dois-sim";
+
+function parseData(s){ const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); }
+function parseDataHora(s){
+  const [dPart, tPart = "00:00"] = String(s).split("T");
+  const [y, m, d] = dPart.split("-").map(Number); const [hh, mm] = tPart.split(":").map(Number);
+  return new Date(y, m - 1, d, hh || 0, mm || 0);
+}
+function hoje0(){ const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+function diasEntre(a, b){ return Math.round((b - a) / 864e5); }
+function carimbo(dt){ return "'" + String(dt.getFullYear()).slice(2) + " " + (dt.getMonth() + 1) + " " + dt.getDate(); }
+
+/* fotos de exemplo: luzes desfocadas, como uma foto antiga fora de foco */
+const paletas = [["#3B1C32","#A4506F","#F7B267"],["#1F2A44","#6B4E71","#F4A5AE"],["#2D1E2F","#C06C84","#F8B195"],["#14213D","#8D6A9F","#FFD6A5"],["#3D2C2E","#B56576","#FFCDB2"],["#22303C","#7D5A6B","#F6C28B"]];
+function fotoExemplo(seed, w, h){
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); let s = (seed + 3) * 7919;
+  const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  const p = paletas[seed % paletas.length];
+  const g = x.createLinearGradient(0, 0, w * .35, h); g.addColorStop(0, p[0]); g.addColorStop(.62, p[1]); g.addColorStop(1, p[2]);
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 34; i++){
+    const cx = r() * w, cy = r() * h * .85, rad = 12 + r() * 54, a = .16 + r() * .3;
+    const rg = x.createRadialGradient(cx, cy, rad * .15, cx, cy, rad);
+    rg.addColorStop(0, `rgba(255,226,190,${a})`); rg.addColorStop(.75, `rgba(255,196,170,${a * .55})`); rg.addColorStop(1, "rgba(255,190,170,0)");
+    x.fillStyle = rg; x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.fill();
+  }
+  x.globalCompositeOperation = "source-over";
+  const v = x.createRadialGradient(w / 2, h / 2, w * .22, w / 2, h / 2, w * .8);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(20,6,10,.5)"); x.fillStyle = v; x.fillRect(0, 0, w, h);
+  const img = x.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4){ const n = (Math.random() - .5) * 20; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  x.putImageData(img, 0, 0);
+  return c.toDataURL("image/jpeg", .86);
+}
+
+function polaroid(o){
+  return `<figure class="pola${o.retrato ? " retrato" : ""}"><div class="foto${o.revelar ? " revelar" : ""}">` +
+    `<img src="${esc(o.src)}" alt="${esc(o.alt || o.legenda || "")}">` +
+    (o.exemplo ? '<span class="tag">foto de exemplo</span>' : "") +
+    (o.data ? `<span class="stamp">${carimbo(parseData(o.data))}</span>` : "") +
+    `</div>${o.legenda ? `<figcaption>${esc(o.legenda)}</figcaption>` : ""}</figure>`;
+}
+
+function relativo(it){
+  const base = parseData(it.data), t = hoje0();
+  if (it.anual){
+    let prox = new Date(t.getFullYear(), base.getMonth(), base.getDate());
+    if (prox < t) prox = new Date(t.getFullYear() + 1, base.getMonth(), base.getDate());
+    if (base > t) prox = base;
+    const n = diasEntre(t, prox), anos = prox.getFullYear() - base.getFullYear();
+    if (n === 0) return anos > 0 && !it.aniversario ? `é hoje! ${anos} ${pl(anos, "ano", "anos")}` : "é hoje!";
+    if (it.aniversario || anos <= 0) return `faltam ${fmtNum.format(n)} ${pl(n, "dia", "dias")}`;
+    return `faltam ${fmtNum.format(n)} ${pl(n, "dia", "dias")} para fazer ${anos} ${pl(anos, "ano", "anos")}`;
+  }
+  const n = diasEntre(t, base);
+  if (n === 0) return "é hoje!";
+  return n > 0 ? `faltam ${fmtNum.format(n)} ${pl(n, "dia", "dias")}` : `foi há ${fmtNum.format(-n)} ${pl(-n, "dia", "dias")}`;
+}
+
+/* capa */
+if (CONFIG.exemplo) $("modelo").hidden = false;
+$("capaPara").textContent = "para " + CONFIG.nomeDela + ",";
+$("capaTitulo").textContent = CONFIG.capa.titulo;
+$("capaSub").textContent = CONFIG.capa.subtitulo;
+$("comecar").textContent = CONFIG.capa.botao;
+$("capaFoto").innerHTML = polaroid({ src: CONFIG.capa.foto || fotoExemplo(0, 480, 480), legenda: CONFIG.capa.legenda,
+  data: CONFIG.capa.data, exemplo: !CONFIG.capa.foto, revelar: true });
+
+/* telas, na ordem do CONFIG */
+const iniciais = CONFIG.seuNome.trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+const giros = [-2.5, 2, -1.5, 3, -2];
+let nFoto = 0, nFrase = 0;
+/* separa a frase em palavras para elas aparecerem uma de cada vez */
+const palavras = s => String(s).split(/(\s+)/).map((w, i) => !w || /^\s+$/.test(w) ? w : `<span class="pal" style="--i:${i >> 1}">${esc(w)}</span>`).join("");
+const desenha = {
+  foto(t){
+    nFoto++;
+    const src = t.foto || fotoExemplo(nFoto, 480, 600);
+    return `<section class="tela t-foto" data-toque aria-label="${esc(t.titulo)}"><div class="miolo foto-grid">
+      <div class="pendura" style="--r:${giros[nFoto % giros.length]}deg">
+        <svg class="corda" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2 Q150 30 300 2" vector-effect="non-scaling-stroke"/></svg>
+        <span class="prendedor" aria-hidden="true"></span>
+        <div class="cai"><div class="balanca">${polaroid({ src, legenda: t.legenda, alt: t.titulo, data: t.data, exemplo: !t.foto, retrato: true })}</div></div>
+      </div>
+      <div class="foto-txt">
+        ${t.data ? `<span class="mem-data">${esc(fmtLonga.format(parseData(t.data)))}</span>` : ""}
+        <h2>${esc(t.titulo)}</h2>
+        ${t.texto ? `<p>${esc(t.texto)}</p>` : ""}
+      </div></div></section>`;
+  },
+  frase(t){
+    nFrase++;
+    return `<section class="tela t-frase" data-toque><div class="miolo"><div class="bilhete" style="--r:${nFrase % 2 ? -1.6 : 1.4}deg"><p>${palavras(t.texto)}</p></div></div></section>`;
+  },
+  versiculo(t){
+    return `<section class="tela t-vers" data-toque><div class="miolo vers">
+      <span class="hand rotulo">${esc(t.rotulo || "o que a Palavra diz")}</span>
+      <figure class="vcard"><blockquote>${esc(t.texto)}</blockquote><figcaption class="ref">${esc(t.ref)}</figcaption>${t.nota ? `<span class="nota">${esc(t.nota)}</span>` : ""}</figure>
+    </div></section>`;
+  },
+  datas(t){
+    return `<section class="tela t-datas" data-toque><div class="miolo datas-w">
+      <div class="titulo-tela"><span class="hand">${esc(t.rotulo || "pra nunca esquecer")}</span><h2>${esc(t.titulo || "Nossas datas")}</h2></div>
+      <ul class="datas">${(t.itens || []).map((it, k) => {
+        const dt = parseData(it.data);
+        return `<li class="data" style="--i:${k}"><span class="cal" aria-hidden="true"><span class="mes">${meses[dt.getMonth()]}</span><span class="dia">${dt.getDate()}</span></span>
+          <div><h3>${esc(it.titulo)}</h3><span class="quando">${esc(it.aniversario ? fmtDiaMes.format(dt) : fmtLonga.format(dt))}</span><span class="rel">${esc(relativo(it))}</span></div></li>`;
+      }).join("")}</ul>
+    </div></section>`;
+  },
+  carta(t){
+    const dataCarta = t.data ? parseData(t.data) : new Date();
+    return `<section class="tela t-carta"><div class="miolo carta-w">
+      <div class="titulo-tela"><span class="hand">${esc(t.rotulo || "antes da pergunta")}</span><h2>${esc(t.titulo || "Uma carta pra você")}</h2></div>
+      <article class="carta"><span class="selo" aria-hidden="true">${esc(iniciais)}</span>
+        <span class="carta-data">${esc(fmtLonga.format(dataCarta))}</span>
+        <p style="--i:0">${esc(temNome ? CONFIG.nomeDela + "," : "Oi,")}</p>
+        ${(t.paragrafos || []).map((p, k) => `<p style="--i:${k + 1}">${esc(p)}</p>`).join("")}
+        <p class="assina" style="--i:${(t.paragrafos || []).length + 1}">com carinho,<b>${esc(CONFIG.seuNome)}</b></p>
+      </article>
+      <button class="vai" type="button" data-ir="prox">agora, a pergunta →</button>
+    </div></section>`;
+  }
+};
+$("capa").insertAdjacentHTML("afterend", CONFIG.telas.map(t => desenha[t.tipo] ? desenha[t.tipo](t) : "").join(""));
+
+/* o pedido */
+const P = CONFIG.pedido;
+$("pedidoIntro").textContent = P.intro;
+if (temNome){ $("pedidoNome").textContent = CONFIG.nomeDela + ","; $("pedidoNome").hidden = false; }
+$("pedidoTexto").textContent = P.pergunta;
+$("btnSim").textContent = P.sim;
+$("btnPensar").textContent = P.pensar;
+$("simIntro").textContent = P.simIntro;
+$("simTitulo").textContent = P.simTitulo;
+$("namorando").textContent = P.namorando;
+$("simTexto").textContent = P.simTexto;
+$("assinatura").textContent = "com carinho, " + CONFIG.seuNome;
+
+/* navegação: uma tela de cada vez */
+const palco = $("palco");
+const telas = Array.from(palco.querySelectorAll(".tela"));
+const ultima = telas.length - 1;
+telas.forEach((t, i) => { t.setAttribute("aria-roledescription", "tela"); if (!t.hasAttribute("aria-label")) t.setAttribute("aria-label", `${i + 1} de ${telas.length}`); });
+$("barras").innerHTML = telas.slice(1).map(() => "<i><b></b></i>").join("");
+const barras = Array.from($("barras").children);
+let atual = -1;
+
+function atualiza(){
+  const i = Math.max(0, Math.min(ultima, Math.round(palco.scrollLeft / Math.max(1, palco.clientWidth))));
+  if (i === atual) return;
+  atual = i;
+  telas.forEach((t, j) => { const a = j === atual; t.classList.toggle("ativa", a); t.inert = !a; });
+  document.body.classList.toggle("na-capa", atual === 0);
+  document.body.classList.toggle("escuro", telas[atual].classList.contains("filme"));
+  barras.forEach((b, j) => b.classList.toggle("feita", j + 1 <= atual));
+  $("prox").hidden = atual === ultima;
+  $("proxTxt").textContent = atual === ultima - 1 ? "a pergunta" : "próximo";
+  $("dica").hidden = atual !== 1;
+}
+function irPara(i){
+  i = Math.max(0, Math.min(ultima, i));
+  palco.scrollTo({ left: i * palco.clientWidth, behavior: reduz ? "auto" : "smooth" });
+}
+palco.addEventListener("scroll", atualiza, { passive: true });
+
+/* enquanto ela arrasta, a tela vira como a página de um álbum */
+const miolos = telas.map(t => t.querySelector(".miolo"));
+let pendente = false;
+function virarPaginas(){
+  pendente = false;
+  const pos = palco.scrollLeft / Math.max(1, palco.clientWidth);
+  miolos.forEach((m, j) => {
+    if (!m) return;
+    const p = j - pos, a = Math.abs(p);
+    if (a >= 1 || a < .002){
+      if (m.style.transform){ m.style.transform = ""; m.style.opacity = ""; m.style.transformOrigin = ""; }
+      return;
+    }
+    m.style.transformOrigin = p > 0 ? "0% 50%" : "100% 50%";
+    m.style.transform = `perspective(1100px) rotateY(${(p * 34).toFixed(2)}deg) scale(${(1 - a * .1).toFixed(3)})`;
+    m.style.opacity = (1 - a * .65).toFixed(3);
+  });
+}
+if (!reduz) palco.addEventListener("scroll", () => { if (!pendente){ pendente = true; requestAnimationFrame(virarPaginas); } }, { passive: true });
+addEventListener("resize", () => palco.scrollTo({ left: Math.max(0, atual) * palco.clientWidth, behavior: "auto" }));
+$("ant").addEventListener("click", () => irPara(atual - 1));
+$("prox").addEventListener("click", () => irPara(atual + 1));
+addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowRight"){ e.preventDefault(); irPara(atual + 1); }
+  else if (e.key === "ArrowLeft"){ e.preventDefault(); irPara(atual - 1); }
+});
+/* tocar no canto: direita avança, esquerda volta */
+palco.addEventListener("click", e => {
+  const ir = e.target.closest("[data-ir]");
+  if (ir){ irPara(atual + 1); return; }
+  const t = e.target.closest(".tela");
+  if (!t || !t.hasAttribute("data-toque") || e.target.closest("button, a")) return;
+  if (String(window.getSelection ? getSelection() : "").length) return;
+  if (e.clientX < innerWidth * .3) irPara(atual - 1); else irPara(atual + 1);
+});
+
+/* música */
+const audio = $("audio"), mbtn = $("musica");
+function tocar(){
+  if (!CONFIG.musica) return;
+  if (!audio.getAttribute("src")) audio.src = CONFIG.musica;
+  mbtn.hidden = false;
+  audio.play().then(() => { $("musicaTxt").textContent = "pausar"; }).catch(() => { $("musicaTxt").textContent = "tocar"; });
+}
+mbtn.addEventListener("click", () => {
+  if (audio.paused) tocar(); else { audio.pause(); $("musicaTxt").textContent = "tocar"; }
+});
+$("comecar").addEventListener("click", () => { irPara(1); tocar(); });
+$("verCont").addEventListener("click", () => irPara(ultima));
+$("rever").addEventListener("click", () => irPara(1));
+
+/* contador do namoro: começa quando ela toca em "Sim!" */
+function lerSim(){
+  if (CONFIG.inicioNamoro) return parseDataHora(CONFIG.inicioNamoro);
+  try { const v = localStorage.getItem(CHAVE); if (v){ const d = new Date(v); if (!isNaN(d)) return d; } } catch (e) {}
+  return null;
+}
+function salvarSim(d){ try { localStorage.setItem(CHAVE, d.toISOString()); } catch (e) {} }
+let inicio = lerSim(), relogio = null;
+const p2 = n => String(n).padStart(2, "0");
+function tick(){
+  let ms = Math.max(0, Date.now() - inicio.getTime());
+  const d = Math.floor(ms / 864e5); ms -= d * 864e5;
+  const h = Math.floor(ms / 36e5); ms -= h * 36e5;
+  const m = Math.floor(ms / 6e4); ms -= m * 6e4;
+  $("cDias").textContent = fmtNum.format(d); $("cHoras").textContent = p2(h);
+  $("cMin").textContent = p2(m); $("cSeg").textContent = p2(Math.floor(ms / 1e3));
+}
+function mesversario(){
+  const base = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate()), t = hoje0();
+  let k = 1, d = base;
+  for (; k < 2400; k++){
+    const mes = base.getMonth() + k, ult = new Date(base.getFullYear(), mes + 1, 0).getDate();
+    d = new Date(base.getFullYear(), mes, Math.min(base.getDate(), ult));
+    if (d >= t) break;
+  }
+  const n = diasEntre(t, d), anos = k % 12 === 0 ? k / 12 : 0;
+  const falta = n === 1 ? "falta 1 dia" : `faltam ${fmtNum.format(n)} dias`;
+  if (anos) $("mesv").textContent = n === 0 ? `Hoje fazemos ${anos} ${pl(anos, "ano", "anos")} de namoro!` : `${anos} ${pl(anos, "ano", "anos")} de namoro: ${fmtDiaMes.format(d)} · ${falta}`;
+  else $("mesv").textContent = n === 0 ? `Hoje é o nosso ${k}º mesversário!` : `Nosso ${k}º mesversário: ${fmtDiaMes.format(d)} · ${falta}`;
+}
+function mostraResposta(){
+  $("pergunta").hidden = true; $("resposta").hidden = false;
+  $("simStamp").textContent = carimbo(inicio);
+  $("simQuando").textContent = `desde ${fmtLonga.format(inicio)}, às ${fmtHora.format(inicio)}`;
+  mesversario(); tick();
+  clearInterval(relogio); relogio = setInterval(tick, 1000);
+  $("verCont").hidden = false;
+  $("apagarTeste").hidden = !(CONFIG.exemplo && !CONFIG.inicioNamoro);
+}
+$("btnSim").addEventListener("click", () => {
+  inicio = new Date(); salvarSim(inicio);
+  mostraResposta();
+  $("pedido").scrollTop = 0;
+  $("simTitulo").focus({ preventScroll: true });
+  festa();
+});
+$("btnPensar").addEventListener("click", () => { $("calma").textContent = P.respostaPensar; $("calma").hidden = false; });
+$("apagarTeste").addEventListener("click", () => {
+  try { localStorage.removeItem(CHAVE); } catch (e) {}
+  inicio = null; clearInterval(relogio);
+  $("resposta").hidden = true; $("pergunta").hidden = false; $("calma").hidden = true; $("verCont").hidden = true;
+});
+if (inicio) mostraResposta();
+
+/* chuva de corações quando ela diz sim */
+function festa(){
+  if (reduz) return;
+  const cv = $("festa"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cv.hidden = false; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cs = getComputedStyle(document.documentElement);
+  const cores = ["--cal-top", "--accent", "--stamp", "--frame", "--pin"].map(v => cs.getPropertyValue(v).trim()).filter(Boolean);
+  const ps = Array.from({ length: Math.round(Math.min(130, W / 6)) }, () => ({
+    x: Math.random() * W, y: -30 - Math.random() * H, s: 10 + Math.random() * 16,
+    vy: 1.3 + Math.random() * 2.3, vx: (Math.random() - .5) * 1.1, a: Math.random() * 6.28, va: (Math.random() - .5) * .05,
+    c: cores[Math.floor(Math.random() * cores.length)], o: Math.random() * 6.28
+  }));
+  function coracao(s){
+    ctx.beginPath(); ctx.moveTo(0, -s * .2);
+    ctx.bezierCurveTo(0, -s * .5, -s * .5, -s * .5, -s * .5, -s * .2);
+    ctx.bezierCurveTo(-s * .5, s * .1, 0, s * .3, 0, s * .5);
+    ctx.bezierCurveTo(0, s * .3, s * .5, s * .1, s * .5, -s * .2);
+    ctx.bezierCurveTo(s * .5, -s * .5, 0, -s * .5, 0, -s * .2);
+    ctx.fill();
+  }
+  const t0 = performance.now(), dur = 7000;
+  (function quadro(t){
+    const e = t - t0; ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = e > dur - 1500 ? Math.max(0, (dur - e) / 1500) : 1;
+    for (const p of ps){
+      p.y += p.vy; p.o += .03; p.x += p.vx + Math.sin(p.o) * .6; p.a += p.va;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(p.a) * .5); ctx.fillStyle = p.c; coracao(p.s); ctx.restore();
+    }
+    if (e < dur) requestAnimationFrame(quadro); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
+  })(t0);
+}
+
+atualiza();
+}
+</script>
+</body>
+</html>
